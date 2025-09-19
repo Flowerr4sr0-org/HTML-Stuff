@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Read Line from File or URL</title>
+  <style>
+    body { font-family: Arial, sans-serif; }
+    #output { white-space: pre-wrap; border: 1px solid #ccc; padding: 10px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h3>Choose Source:</h3>
+  <select id="modeSelect">
+    <option value="file" selected>File</option>
+    <option value="url">URL</option>
+  </select>
+  <br><br>
+
+  <!-- File input -->
+  <div id="fileSection">
+    <input type="file" id="fileInput">
+  </div>
+
+  <!-- URL input -->
+  <div id="urlSection" style="display:none;">
+    <input type="text" id="urlInput" placeholder="Enter file URL" size="40">
+    <button id="loadUrlBtn">Load</button>
+  </div>
+
+  <br>
+  <label>Line number:</label>
+  <input type="number" id="lineNumber" value="1" min="1">
+  <button id="readBtn">Read Line</button>
+
+  <pre id="output"></pre>
+
+  <script>
+    let fileContent = [];
+
+    // Toggle file/url sections
+    document.getElementById('modeSelect').addEventListener('change', function() {
+      if (this.value === "file") {
+        document.getElementById('fileSection').style.display = "block";
+        document.getElementById('urlSection').style.display = "none";
+        fileContent = [];
+      } else {
+        document.getElementById('fileSection').style.display = "none";
+        document.getElementById('urlSection').style.display = "block";
+        fileContent = [];
+      }
+    });
+
+    // File upload
+    document.getElementById('fileInput').addEventListener('change', function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        fileContent = e.target.result.split('\n');
+        alert("File loaded! Enter line number and click Read.");
+      };
+      reader.readAsText(file);
+    });
+
+    // Load from URL
+    document.getElementById('loadUrlBtn').addEventListener('click', function() {
+      const url = document.getElementById('urlInput').value.trim();
+      if (!url) return;
+
+      fetch(url)
+        .then(res => res.text())
+        .then(data => {
+          fileContent = data.split('\n');
+          alert("URL file loaded! Enter line number and click Read.");
+        })
+        .catch(err => alert("Error loading URL: " + err));
+    });
+
+    // Read specific line
+    document.getElementById('readBtn').addEventListener('click', function() {
+      const lineNum = parseInt(document.getElementById('lineNumber').value, 10) - 1;
+      const output = document.getElementById('output');
+
+      if (!fileContent.length) {
+        output.textContent = "⚠️ No file loaded yet.";
+        return;
+      }
+
+      if (lineNum >= 0 && lineNum < fileContent.length) {
+        output.textContent = fileContent[lineNum];
+      } else {
+        output.textContent = "⚠️ Line out of range.";
+      }
+    });
+  </script>
+</body>
+</html>
